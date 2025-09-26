@@ -1,0 +1,47 @@
+devices:
+  - hostname: r1
+    mgmt_ip: 192.0.2.11
+    os: cisco_ios
+    platform: ios
+    driver: ios
+    username: student
+    password: CHANGE_ME
+    ssh_port: 22
+    restconf_port: 443
+    snmp_version: v2c
+    snmp_community: public
+    ssh_enable_secret: enablepass
+  - hostname: r2
+    mgmt_ip: 192.0.2.12
+    os: cisco_ios
+    platform: ios
+    driver: ios
+    username: student
+    password: CHANGE_ME
+    ssh_port: 22
+    restconf_port: 443
+    snmp_version: v2c
+    snmp_community: public
+    ssh_enable_secret: enablepass
+  - hostname: j1
+    mgmt_ip: 192.0.2.21
+    os: junos
+    platform: qfx
+    driver: junos
+    username: student
+    password: CHANGE_ME
+    ssh_port: 22
+    restconf_port: 443
+    snmp_version: v2c
+    snmp_community: public
+  - hostname: j2
+    mgmt_ip: 192.0.2.22
+    os: junos
+    platform: ex
+    driver: junos
+    username: student
+    password: CHANGE_ME
+    ssh_port: 22
+    restconf_port: 443
+    snmp_version: v2c
+    snmp_community: public

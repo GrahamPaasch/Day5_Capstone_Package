@@ -1,0 +1,17 @@
+---
+- name: Capstone OSPF (check mode demo)
+  hosts: all
+  gather_facts: no
+  tasks:
+    - name: Cisco IOS | OSPF ensure
+      ios_config:
+        lines:
+          - "router ospf {{ process_id | default(1) }}"
+          - " network {{ network | default('10.0.0.0 0.0.0.255') }} area {{ area | default(0) }}"
+      when: ansible_network_os == 'ios'
+
+    - name: Junos | OSPF ensure
+      junos_config:
+        lines:
+          - "set protocols ospf area {{ area | default(0) }} interface {{ iface | default('ge-0/0/1') }}"
+      when: ansible_network_os == 'junos'

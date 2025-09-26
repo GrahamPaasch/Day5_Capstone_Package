@@ -1,0 +1,5 @@
+hostname,mgmt_ip,os,platform,driver,username,password,ssh_port,restconf_port,snmp_version,snmp_community,ssh_enable_secret
+r1,192.0.2.11,cisco_ios,ios,ios,student,CHANGE_ME,22,443,v2c,public,enablepass
+r2,192.0.2.12,cisco_ios,ios,ios,student,CHANGE_ME,22,443,v2c,public,enablepass
+j1,192.0.2.21,junos,qfx,junos,student,CHANGE_ME,22,443,v2c,public,
+j2,192.0.2.22,junos,ex,junos,student,CHANGE_ME,22,443,v2c,public,

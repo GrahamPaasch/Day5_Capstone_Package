@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 5 — Capstone Integration & Demo</title>
+  <style>
+    :root{
+      --bg: #0b0f14;
+      --fg: #e9eef3;
+      --muted: #a8b3be;
+      --accent: #66d9ef;
+      --ok: #a6e22e;
+      --warn: #fd971f;
+      --bad: #f92672;
+    }
+    html, body { height:100%; margin:0; background:var(--bg); color:var(--fg); font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji', 'Segoe UI Emoji';}
+    .deck { height:100%; display:flex; flex-direction:column; }
+    header, footer { padding: 8px 16px; background: #0f141a; border-bottom: 1px solid #1f2833;}
+    footer{border-top:1px solid #1f2833; border-bottom:none; margin-top:auto; display:flex; justify-content:space-between; align-items:center;}
+    header h1 { font-size: 22px; margin:0; letter-spacing:0.5px;}
+    .slides { flex: 1; display:flex; align-items:center; justify-content:center; }
+    .slide { width: min(1100px, 92vw); height: min(640px, 78vh); border:1px solid #1f2833; border-radius: 10px; padding: 32px; box-sizing: border-box; display:none; margin: 0 auto; background: #101820;}
+    .slide.active { display:block; }
+    h2 { font-size: 40px; margin: 0 0 16px 0; }
+    h3 { font-size: 26px; margin: 18px 0 8px 0; color: var(--accent); }
+    p, li { font-size: 20px; line-height: 1.5; color: var(--fg); }
+    ul { margin: 8px 0 0 24px; }
+    code, pre { background:#0b1117; border:1px solid #1f2833; padding: 12px; display:block; border-radius:8px; overflow:auto; font-size:16px;}
+    .muted { color: var(--muted); }
+    .badge { display:inline-block; padding:2px 8px; border-radius:6px; font-size:14px; border:1px solid #1f2833; margin-right:8px;}
+    .ok { color:var(--ok); border-color:var(--ok); }
+    .warn { color:var(--warn); border-color:var(--warn); }
+    .bad { color:var(--bad); border-color:var(--bad); }
+    .twocol { display:grid; grid-template-columns: 1fr 1fr; gap:24px; }
+    .kbd { border:1px solid #3b4754; padding:2px 6px; border-radius:4px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+    .small { font-size: 16px; }
+    img { max-width: 100%; height:auto; border-radius: 8px; border:1px solid #1f2833;}
+    .progress { height: 6px; background: #1f2833; border-radius: 6px; overflow:hidden; }
+    .bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #9effff); }
+    .notes { font-size: 14px; color: var(--muted); margin-top: 6px;}
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+<div class="deck">
+  <header>
+    <h1>Day 5 — Capstone Integration & Demo <span class="badge">Python for Network Engineers</span></h1>
+  </header>
+  <div class="slides">
+    <!-- Slide 1 -->
+    <section class="slide active">
+      <h2>Capstone: Inventory → Collect → Validate → Change → Evidence</h2>
+      <p class="muted">Goal: Deliver an end‑to‑end, <b>idempotent</b> multi‑vendor change with artifacts you can hand to an SRE/auditor.</p>
+      <ul>
+        <li>Define change window, guardrails, and rollback plan.</li>
+        <li>Target devices from inventory (SQLite/JSON).</li>
+        <li>Collect SNMP & API state, normalize to SQLite/JSON.</li>
+        <li>Run policy checks; perform dry‑run + <b>diffs</b>.</li>
+        <li>Execute change (Cisco + Juniper), validate & capture evidence.</li>
+      </ul>
+      <p class="small muted">Navigation: <span class="kbd">←</span>/<span class="kbd">→</span> or <span class="kbd">P</span>/<span class="kbd">N</span>. Open in VS Code and “Go Live”.</p>
+    </section>
+
+    <!-- Slide 2 -->
+    <section class="slide">
+      <h2>Agenda (≈ 2 hours)</h2>
+      <div class="twocol">
+        <div>
+          <h3>Part A — Ready the Lab (25m)</h3>
+          <ul>
+            <li>Smoke test: SSH/RESTCONF/SNMP reachability</li>
+            <li>Permissions quick‑fixes (Linux & device roles)</li>
+            <li>Lag taming: CPU/RAM caps, console settings</li>
+          </ul>
+          <h3>Part B — Design Review (15m)</h3>
+          <ul><li>Guardrails, blast radius, rollback, evidence</li></ul>
+        </div>
+        <div>
+          <h3>Part C — Build & Run (55m)</h3>
+          <ul>
+            <li>Inventory → collectors → policy checks</li>
+            <li>Dry‑run & diffs; apply in waves</li>
+            <li>Validation & artifact capture</li>
+          </ul>
+          <h3>Part D — Present (25m)</h3>
+          <ul><li>Show artifacts and lessons learnt</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3 -->
+    <section class="slide">
+      <h2>Success Criteria</h2>
+      <ul>
+        <li>All target devices reachable; creds/privilege modes correct.</li>
+        <li>SNMP walk & REST API GET succeed for at least one object.</li>
+        <li>Dry‑run produces <b>non‑empty diff</b> for devices that need change, empty otherwise.</li>
+        <li>Post‑change validation passes; evidence saved to <code>code/capstone/artifacts/&lt;timestamp&gt;/</code>.</li>
+      </ul>
+      <p class="notes">Keep a visible checklist; repetition helps memory. Each phase ends with a 30‑sec recap.</p>
+    </section>
+
+    <!-- Slide 4 -->
+    <section class="slide">
+      <h2>Smoke Tests (live)</h2>
+      <pre><code>$ python code/capstone/smoke_test.py --inventory datasets/inventory.csv
+$ python code/capstone/main.py --mode dry-run --task vlan --vlan-id 123 --vlan-name Demo
+$ python code/capstone/main.py --mode apply   --task vlan --vlan-id 123 --vlan-name Demo</code></pre>
+      <p class="muted small">Tip: Use <code>--limit device1,device2</code> to reduce blast radius.</p>
+    </section>
+
+    <!-- Slide 5 -->
+    <section class="slide">
+      <h2>Design Review: Guardrails</h2>
+      <ul>
+        <li>Change window + comms: “Who can say STOP?”</li>
+        <li>Targeting: explicit allow‑list; concurrency caps.</li>
+        <li>Pre‑checks: interfaces up, OSPF neighbors stable, control plane OK.</li>
+        <li>Rollback: NAPALM <code>discard_config</code> (dry) / saved diffs (apply).</li>
+      </ul>
+    </section>
+
+    <!-- Slide 6 -->
+    <section class="slide">
+      <h2>Workflow (per device)</h2>
+      <ol>
+        <li>Collect pre‑state: facts, VLANs/OSPF, interface status.</li>
+        <li>Render template (Jinja2) → candidate config.</li>
+        <li>Dry‑run: NAPALM <code>compare_config</code> → diff.</li>
+        <li>Apply (optional): commit + save evidence.</li>
+        <li>Validate: getters/API/SNMP → pass/fail.</li>
+      </ol>
+    </section>
+
+    <!-- Slide 7 -->
+    <section class="slide">
+      <h2>Evidence Artifacts</h2>
+      <ul>
+        <li><code>pre.json</code>, <code>post.json</code> (facts/getters)</li>
+        <li><code>diff.txt</code> (what changed)</li>
+        <li><code>validation.json</code> (policy results)</li>
+        <li><code>session.log</code> (timestamps + actions)</li>
+      </ul>
+    </section>
+
+    <!-- Slide 8 -->
+    <section class="slide">
+      <h2>API + SNMP Review</h2>
+      <div class="twocol">
+        <div>
+          <h3>REST</h3>
+          <ul>
+            <li>Auth: basic/token; 200/201/204/4xx</li>
+            <li>Idempotent verbs: GET/PUT; PATCH merge</li>
+            <li>Retries/backoff for 429/5xx</li>
+          </ul>
+        </div>
+        <div>
+          <h3>SNMP</h3>
+          <ul>
+            <li>Walk vs get; ifHC* counters</li>
+            <li>v2c vs v3; timeouts & retries</li>
+            <li>Normalize → SQLite</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 9 -->
+    <section class="slide">
+      <h2>Multi‑Vendor Change Options</h2>
+      <ul>
+        <li><b>VLAN + interface descriptions</b> (default path)</li>
+        <li>OSPF neighbors + interface params (stretch)</li>
+        <li>Both paths include: dry‑run, diffs, validation, rollback</li>
+      </ul>
+    </section>
+
+    <!-- Slide 10 -->
+    <section class="slide">
+      <h2>Diagrams</h2>
+      <div class="twocol">
+        <div><img src="../diagrams/homelab-gns3-diagram-UPDATED-Homelab_GNS3.drawio.png" alt="GNS3 Topology"></div>
+        <div><img src="../diagrams/homelab-gns3-diagram-UPDATED-Access_Paths.drawio.png" alt="Access Paths"></div>
+      </div>
+      <p class="small muted">If images fail to load, ensure the <code>diagrams/</code> folder is next to <code>slides/</code>.</p>
+    </section>
+
+    <!-- Slide 11 -->
+    <section class="slide">
+      <h2>Troubleshooting (Lag & Permissions)</h2>
+      <ul>
+        <li>Reduce concurrent sessions (e.g., <code>--workers 3</code>).</li>
+        <li>Disable console paging and heavy debugs.</li>
+        <li>Linux: add to groups <code>docker</code>, <code>libvirt</code>, <code>wheel</code>; restart session.</li>
+        <li>Devices: ensure RESTCONF/NETCONF/SNMP enabled + ACLs.</li>
+      </ul>
+    </section>
+
+    <!-- Slide 12 -->
+    <section class="slide">
+      <h2>Q&A — Parking Lot</h2>
+      <p class="muted">Capture unclear items; we’ll loop back. Repetition & visual anchors help memory.</p>
+    </section>
+
+    <!-- Slide 13 -->
+    <section class="slide">
+      <h2>Next Steps</h2>
+      <ul>
+        <li>Turn today’s repo into an internal golden path.</li>
+        <li>Add a CI “lint & dry‑run on fixtures” job.</li>
+        <li>Schedule change drills (tabletops + live).</li>
+      </ul>
+      <p>Thank you — let’s build it live.</p>
+    </section>
+  </div>
+  <footer>
+    <div>Use <span class="kbd">N</span>/<span class="kbd">P</span> • High‑contrast, minimalist — optimized for verbal memory</div>
+    <div class="progress" style="width: 260px;"><div class="bar" id="bar"></div></div>
+  </footer>
+</div>
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let idx = 0;
+  function update(){
+    slides.forEach((s,i)=>s.classList.toggle('active', i===idx));
+    document.getElementById('bar').style.width = ((idx+1)/slides.length*100)+'%';
+    document.title = `(${idx+1}/${slides.length}) Day 5 — Capstone`;
+  }
+  function next(){ if(idx < slides.length-1){ idx++; update(); } }
+  function prev(){ if(idx > 0){ idx--; update(); } }
+  addEventListener('keydown', (e)=>{
+    if(['ArrowRight','KeyN',' '].includes(e.code)) next();
+    if(['ArrowLeft','KeyP','Backspace'].includes(e.code)) prev();
+  });
+  update();
+</script>
+</body>
+</html>

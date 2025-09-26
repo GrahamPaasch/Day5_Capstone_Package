@@ -1,0 +1,10 @@
+httpx
+netmiko
+napalm
+jinja2
+pyyaml
+rich
+pysnmp
+textfsm
+ntc_templates
+sqlite-utils

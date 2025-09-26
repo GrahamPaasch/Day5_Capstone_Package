@@ -1,0 +1,6 @@
+---
+- name: Capstone VLAN (check mode friendly)
+  hosts: all
+  gather_facts: no
+  roles:
+    - vlan

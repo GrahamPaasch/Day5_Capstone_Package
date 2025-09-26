@@ -1,0 +1,12 @@
+- name: Cisco IOS | VLAN ensure present
+  ios_config:
+    lines:
+      - "vlan {{ vlan_id }}"
+      - " name {{ vlan_name }}"
+  when: ansible_network_os == 'ios'
+
+- name: Junos | VLAN ensure present
+  junos_config:
+    lines:
+      - "set vlans {{ vlan_name }} vlan-id {{ vlan_id }}"
+  when: ansible_network_os == 'junos'

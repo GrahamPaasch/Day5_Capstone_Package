@@ -1,0 +1,4 @@
+vlan_id: 123
+vlan_name: Demo
+iface: GigabitEthernet1
+description: "Managed by Ansible"
